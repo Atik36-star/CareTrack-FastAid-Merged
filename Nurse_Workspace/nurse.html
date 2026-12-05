@@ -1,0 +1,421 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareTrack | Nurse Workspace</title>
+    <link rel="stylesheet" href="nurse.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <div>
+                <h2>CareTrack</h2>
+                <span>Nursing Workspace</span>
+            </div>
+        </div>
+
+        <div class="profile">
+            <div class="avatar">N</div>
+            <div>
+                <strong id="nurseName">Nurse Ayesha</strong>
+                <small id="nurseId">NUR001</small>
+            </div>
+        </div>
+
+        <nav>
+            <p class="nav-label">WORKSPACE</p>
+            <a href="#dashboard" class="nav-link active" data-go="dashboard">▦ Dashboard</a>
+            <a href="#patients" class="nav-link" data-go="patients">♙ My Patients</a>
+            <a href="#vitals" class="nav-link" data-go="vitals">♥ Vital Signs</a>
+            <a href="#medications" class="nav-link" data-go="medications">✚ Medication Administration</a>
+
+            <p class="nav-label">CRITICAL CARE</p>
+            <a href="#icu" class="nav-link" data-go="icu">▣ ICU Nursing Station</a>
+            <a href="#emergency" class="nav-link" data-go="emergency">
+                ⚠ Emergency Alerts
+                <span id="alertNavCount" class="nav-count">0</span>
+            </a>
+
+            <p class="nav-label">DOCUMENTATION</p>
+            <a href="#notes" class="nav-link" data-go="notes">▤ Nursing Notes</a>
+            <a href="#handover" class="nav-link" data-go="handover">⇄ Shift Handover</a>
+        </nav>
+
+        <button id="logoutButton" class="logout-button">↪ Log Out</button>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <button id="mobileMenu" class="menu-button">☰</button>
+            <div>
+                <h1 id="pageTitle">Nurse Dashboard</h1>
+                <p>Welcome back, <span id="welcomeName">Ayesha</span></p>
+            </div>
+            <div class="top-date" id="currentDate"></div>
+        </header>
+
+        <div class="content">
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="content-section active">
+                <div class="welcome-banner">
+                    <div>
+                        <span class="eyebrow">NURSING OVERVIEW</span>
+                        <h2>Your patient care workspace</h2>
+                        <p>Monitor patients, document care and coordinate with doctors.</p>
+                    </div>
+                    <div class="welcome-symbol">✚</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <span>Assigned Patients</span>
+                        <strong id="assignedPatientsCount">0</strong>
+                        <small>Patient directory</small>
+                    </div>
+                    <div class="stat-card purple">
+                        <span>ICU Patients</span>
+                        <strong id="icuPatientsCount">0</strong>
+                        <small>Critical care unit</small>
+                    </div>
+                    <div class="stat-card orange">
+                        <span>Pending Medication</span>
+                        <strong id="pendingMedicationCount">0</strong>
+                        <small>Requires attention</small>
+                    </div>
+                    <div class="stat-card red">
+                        <span>Open Alerts</span>
+                        <strong id="openAlertsCount">0</strong>
+                        <small>Doctor coordination</small>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Patient Overview</h3>
+                            <p>Patients registered in the Doctor Workspace</p>
+                        </div>
+                        <button class="btn btn-light" data-go="patients">View Patients</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>ID</th>
+                                    <th>Condition</th>
+                                    <th>Status</th>
+                                    <th>Age</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardPatientTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Emergency Alert Feed</h3>
+                            <p>Latest open alerts</p>
+                        </div>
+                        <button class="btn btn-light" data-go="emergency">View Alerts</button>
+                    </div>
+                    <div id="dashboardAlerts"></div>
+                </div>
+            </section>
+
+            <!-- PATIENTS -->
+            <section id="patients" class="content-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>My Patients</h2>
+                        <p>View the patient directory shared by doctors.</p>
+                    </div>
+                    <button class="btn btn-primary" id="refreshPatientsButton">↻ Refresh</button>
+                </div>
+
+                <div class="panel">
+                    <div class="filter-row">
+                        <input id="patientSearch" type="search" placeholder="Search by name, ID or condition">
+                        <select id="patientStatusFilter">
+                            <option value="">All statuses</option>
+                            <option value="Active">Active</option>
+                            <option value="Monitoring">Monitoring</option>
+                            <option value="Recovered">Recovered</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>ID</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Condition</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VITALS -->
+            <section id="vitals" class="content-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Vital Signs</h2>
+                        <p>Record and review patient observations.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Record Vital Signs</h3>
+                    <form id="vitalsForm" class="form-grid">
+                        <label>Patient<select id="vitalsPatient" required></select></label>
+                        <label>Blood Pressure<input id="bloodPressure" placeholder="120/80" required></label>
+                        <label>Heart Rate (bpm)<input id="heartRate" type="number" min="0" required></label>
+                        <label>Temperature (°C)<input id="temperature" type="number" step="0.1" required></label>
+                        <label>SpO₂ (%)<input id="spo2" type="number" min="0" max="100"></label>
+                        <label>Respiratory Rate<input id="respiratoryRate" type="number" min="0"></label>
+                        <label>Date and Time<input id="vitalsTime" type="datetime-local"></label>
+                        <label class="full">Clinical Note<textarea id="vitalsNote" rows="3" placeholder="Additional observations..."></textarea></label>
+                        <div class="full"><button class="btn btn-primary" type="submit">Save Vital Signs</button></div>
+                    </form>
+                    <p id="vitalsMessage" class="message"></p>
+                </div>
+
+                <div class="panel">
+                    <h3>Recent Vital Records</h3>
+                    <div id="recentVitalsList"></div>
+                </div>
+            </section>
+
+            <!-- MEDICATIONS -->
+            <section id="medications" class="content-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Medication Administration</h2>
+                        <p>Document medication administration and missed doses.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Record Medication</h3>
+                    <form id="medicationForm" class="form-grid">
+                        <label>Patient<select id="medPatient" required></select></label>
+                        <label>Medication Name<input id="medName" required></label>
+                        <label>Dose<input id="medDose" required placeholder="As prescribed"></label>
+                        <label>Administration Status
+                            <select id="medStatus" required>
+                                <option value="Given">Given</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Delayed">Delayed</option>
+                                <option value="Missed">Missed</option>
+                                <option value="Not Given">Not Given</option>
+                            </select>
+                        </label>
+                        <label>Scheduled Time<input id="medTime" type="datetime-local"></label>
+                        <label class="full">Notes<textarea id="medNotes" rows="3"></textarea></label>
+                        <div class="full"><button class="btn btn-primary" type="submit">Save Medication Record</button></div>
+                    </form>
+                    <p id="medicationMessage" class="message"></p>
+                </div>
+
+                <div class="panel">
+                    <h3>Medication Records</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Patient</th><th>Medication</th><th>Dose</th><th>Status</th><th>Time</th><th>Recorded</th></tr>
+                            </thead>
+                            <tbody id="medicationTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ICU -->
+            <section id="icu" class="content-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>ICU Nursing Station</h2>
+                        <p>Dedicated monitoring and documentation for ICU patients.</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card purple"><span>ICU Patients</span><strong id="icuTotal">0</strong></div>
+                    <div class="stat-card blue"><span>Observations</span><strong id="icuObservationTotal">0</strong></div>
+                    <div class="stat-card red"><span>Open ICU Alerts</span><strong id="icuAlertTotal">0</strong></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Current ICU Patients</h3>
+                    <div id="icuPatientList"></div>
+                </div>
+
+                <div class="panel">
+                    <h3>Record ICU Observation</h3>
+                    <form id="icuForm" class="form-grid">
+                        <label>ICU Patient<select id="icuPatient" required></select></label>
+                        <label>SpO₂ (%)<input id="icuSpo2" type="number" min="0" max="100" required></label>
+                        <label>FiO₂ (%)<input id="fio2" type="number" min="0" max="100"></label>
+                        <label>PEEP<input id="peep" type="number" min="0" step="0.1"></label>
+                        <label>Respiratory Rate<input id="icuRR" type="number" min="0"></label>
+                        <label>Tidal Volume<input id="tidalVolume" type="number" min="0"></label>
+                        <label>Heart Rate<input id="icuHeartRate" type="number" min="0"></label>
+                        <label class="full">Observation Note<textarea id="icuObservationNote" rows="3"></textarea></label>
+                        <div class="full"><button class="btn btn-primary" type="submit">Save ICU Observation</button></div>
+                    </form>
+                    <p id="icuMessage" class="message"></p>
+                    <p class="notice">Demonstration only. Enter observations according to the patient's clinical orders and hospital protocol. This form does not monitor medical devices or generate clinical decisions.</p>
+                </div>
+
+                <div class="panel">
+                    <h3>ICU Observation History</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>Patient</th><th>SpO₂</th><th>FiO₂</th><th>PEEP</th><th>RR</th><th>Tidal Volume</th><th>Recorded</th></tr>
+                            </thead>
+                            <tbody id="icuObservationTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EMERGENCY -->
+            <section id="emergency" class="content-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Emergency Alerts</h2>
+                        <p>Send an alert to the Doctor Workspace.</p>
+                    </div>
+                </div>
+
+                <div class="panel emergency-panel">
+                    <h3>Submit Emergency Alert</h3>
+                    <form id="emergencyForm" class="form-grid">
+                        <label>Patient<select id="alertPatient" required></select></label>
+                        <label>Priority
+                            <select id="alertPriority" required>
+                                <option value="Routine">Routine</option>
+                                <option value="Urgent">Urgent</option>
+                                <option value="Critical">Critical</option>
+                            </select>
+                        </label>
+                        <label>Alert Category
+                            <select id="alertCategory">
+                                <option value="Deterioration">Patient deterioration</option>
+                                <option value="Breathing">Breathing concern</option>
+                                <option value="Medication">Medication concern</option>
+                                <option value="Fall">Fall or injury</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </label>
+                        <label>Doctor / Team (optional)<input id="alertDoctor" placeholder="Doctor name"></label>
+                        <label class="full">Describe the Concern<textarea id="alertReason" rows="4" required placeholder="Describe the concern and relevant observations..."></textarea></label>
+                        <div class="full"><button class="btn btn-danger" type="submit">Submit Emergency Alert</button></div>
+                    </form>
+                    <p id="alertMessage" class="message"></p>
+                    <p class="notice">This is a demonstration alert system, not an emergency call system. Follow your facility's emergency escalation procedure for real patients.</p>
+                </div>
+
+                <div class="panel">
+                    <h3>Alert History and Doctor Responses</h3>
+                    <div id="alertList"></div>
+                </div>
+            </section>
+
+            <!-- NOTES -->
+            <section id="notes" class="content-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Nursing Notes</h2>
+                        <p>Document nursing observations and care activities.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Create Nursing Note</h3>
+                    <form id="nursingNoteForm" class="form-grid">
+                        <label>Patient<select id="notePatient" required></select></label>
+                        <label>Category
+                            <select id="noteCategory">
+                                <option>General</option>
+                                <option>Observation</option>
+                                <option>Patient Comfort</option>
+                                <option>Wound Care</option>
+                                <option>Communication</option>
+                                <option>Other</option>
+                            </select>
+                        </label>
+                        <label class="full">Note<textarea id="nursingNoteText" rows="5" required></textarea></label>
+                        <div class="full"><button class="btn btn-primary" type="submit">Save Nursing Note</button></div>
+                    </form>
+                    <p id="noteMessage" class="message"></p>
+                </div>
+
+                <div class="panel">
+                    <h3>Previous Nursing Notes</h3>
+                    <div id="nursingNotesList"></div>
+                </div>
+            </section>
+
+            <!-- HANDOVER -->
+            <section id="handover" class="content-section" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Shift Handover</h2>
+                        <p>Prepare structured patient handover information for the next shift.</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Create Shift Handover</h3>
+                    <form id="handoverForm" class="form-grid">
+                        <label>Patient<select id="handoverPatient" required></select></label>
+                        <label>Shift
+                            <select id="handoverShift" required>
+                                <option value="Morning">Morning</option>
+                                <option value="Evening">Evening</option>
+                                <option value="Night">Night</option>
+                            </select>
+                        </label>
+                        <label class="full">Current Condition<textarea id="handoverCondition" rows="3" required></textarea></label>
+                        <label class="full">Pending Tasks<textarea id="handoverTasks" rows="3" required></textarea></label>
+                        <label class="full">Concerns / Special Instructions<textarea id="handoverConcerns" rows="3"></textarea></label>
+                        <div class="full"><button class="btn btn-primary" type="submit">Save Handover</button></div>
+                    </form>
+                    <p id="handoverMessage" class="message"></p>
+                </div>
+
+                <div class="panel">
+                    <h3>Handover History</h3>
+                    <div id="handoverList"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script src="nurse.js"></script>
+</body>
+</html>

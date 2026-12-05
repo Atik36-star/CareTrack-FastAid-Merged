@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CareTrack | Staff Portal</title>
+
+    <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+
+    <div class="auth-layout">
+
+        <!-- LEFT BRANDING PANEL -->
+        <aside class="auth-sidebar">
+
+            <div class="brand">
+                <div class="brand-mark">+</div>
+                <span>CareTrack</span>
+            </div>
+
+            <div class="sidebar-content">
+
+                <span class="eyebrow">CONNECTED HEALTHCARE</span>
+
+                <h1>Better decisions.<br>Better patient care.</h1>
+
+                <p>
+                    One coordinated workspace for healthcare teams.
+                    Manage patient information, collaborate across
+                    departments and respond to critical situations.
+                </p>
+
+                <div class="feature">
+                    <span>01</span>
+                    <div>
+                        <strong>Connected teams</strong>
+                        <small>Bring healthcare professionals together.</small>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <span>02</span>
+                    <div>
+                        <strong>Coordinated patient care</strong>
+                        <small>Keep essential patient information organized.</small>
+                    </div>
+                </div>
+
+                <div class="feature">
+                    <span>03</span>
+                    <div>
+                        <strong>Emergency communication</strong>
+                        <small>Escalate critical situations to the care team.</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="sidebar-footer">
+                CARETRACK HEALTHCARE MANAGEMENT SYSTEM
+            </div>
+
+        </aside>
+
+
+        <!-- RIGHT LOGIN PANEL -->
+        <main class="auth-main">
+
+            <div class="mobile-brand">
+                <div class="brand-mark">+</div>
+                <span>CareTrack</span>
+            </div>
+
+            <div class="login-card">
+
+                <div class="login-heading">
+                    <span class="eyebrow">STAFF ACCESS PORTAL</span>
+                    <h2>Welcome back</h2>
+                    <p>Sign in with your registered staff account.</p>
+                </div>
+
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm">
+
+                    <div class="form-group">
+                        <label for="userRole">Department / Role</label>
+
+                        <select id="userRole" required>
+                            <option value="">Choose your role</option>
+                            <option value="admin">System Administrator</option>
+                            <option value="doctor">Doctor</option>
+                            <option value="nurse">Nurse</option>
+                            <option value="receptionist">Receptionist</option>
+                            <option value="lab">Lab Technician</option>
+                            <option value="pharmacist">Pharmacist</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="username">Employee ID or username</label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            placeholder="e.g. DOC001"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <div class="password-label">
+                            <label for="password">Password</label>
+                        </div>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button type="button" id="togglePassword">
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="login-options">
+
+                        <label class="remember-label">
+                            <input type="checkbox" id="rememberMe">
+                            Keep me signed in
+                        </label>
+
+                        <span>Authorized staff only</span>
+
+                    </div>
+
+
+                    <p id="loginMessage" role="alert" aria-live="polite"></p>
+
+
+                    <button type="submit" id="loginButton">
+                        Sign in to CareTrack
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+
+                <!-- DEMO ACCOUNTS -->
+                <div class="login-divider">
+                    <span>DEMO ACCESS</span>
+                </div>
+
+                <div class="demo-note">
+
+                    <strong>Development environment</strong>
+
+                    <p>
+                        Use the demonstration accounts configured
+                        for your project to test each staff role.
+                    </p>
+
+                    <button type="button" id="showDemoAccounts">
+                        View demo accounts
+                    </button>
+
+                    <div id="demoAccounts" hidden></div>
+
+                </div>
+
+
+                <p class="login-footer">
+                    © 2026 CareTrack · Healthcare Management System
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- LOGIN JAVASCRIPT -->
+    <script src="./login.js"></script>
+
+</body>
+</html>
