@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (isProtected && api) {
         api.get_me().then(r => {
             if (!r.success) {
-                window.location.href = 'login.html';
+                window.location.href = '/login.html';
                 return;
             }
 
@@ -25,10 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     volunteer: 'volunteer-dashboard.html',
                     admin: 'admin.html'
                 };
-                window.location.href = dashboards[role] || 'login.html';
+                window.location.href = dashboards[role] || '/login.html';
             }
         }).catch(() => {
-            window.location.href = 'login.html';
+            window.location.href = '/login.html';
         });
     }
 });

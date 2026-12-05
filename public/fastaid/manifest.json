@@ -1,0 +1,10 @@
+{
+  "name": "FastAid Emergency Medical Assistance",
+  "short_name": "FastAid",
+  "start_url": "/fastaid/",
+  "scope": "/fastaid/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#dc3545",
+  "description": "Request assistance from available, admin-reviewed volunteers near a location you choose to share."
+}

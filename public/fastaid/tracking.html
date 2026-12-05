@@ -1,6 +1,6 @@
-<?php require_once __DIR__ . '/../includes/config.php'; require_once __DIR__ . '/../includes/csrf.php'; $csrfToken = csrf_token(); ?>
+
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="csrf-token" content="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>"><title>Tracking — FastAid</title><link rel="stylesheet" href="assets/css/style.css">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="csrf-token" content=""><title>Tracking — FastAid</title><link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/legacy.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head><body class="legacy-page tracking-page">
 <nav class="navbar" aria-label="Main"><div class="nav-inner"><a href="index.html" class="logo">Fast<span>Aid</span></a><button class="hamburger" onclick="toggleNav()" aria-label="Toggle" aria-expanded="false"><span></span><span></span><span></span></button><div class="nav-links" id="navLinks"><a href="index.html">Home</a><a href="patient-dashboard.html#activeRequests">My Cases</a><a href="request.html" class="nav-btn">New Request</a></div></div></nav>
 <main style="max-width:900px;margin:60px auto;padding:0 20px;" aria-label="Tracking">

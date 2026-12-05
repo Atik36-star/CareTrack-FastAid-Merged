@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareTrack & FastAid</title>
+  <script>
+    const user = sessionStorage.getItem('caretrackUser') || localStorage.getItem('caretrackUser');
+    if (user) {
+      try {
+        const u = JSON.parse(user);
+        if (u.role === 'admin' || u.role === 'doctor' || u.role === 'nurse' || u.role === 'care_staff') {
+          window.location.replace('/caretrack/');
+        } else {
+          window.location.replace('/fastaid/');
+        }
+      } catch (e) {
+        window.location.replace('/fastaid/');
+      }
+    } else {
+      window.location.replace('/login.html');
+    }
+  </script>
+</head>
+<body>
+  <p>Redirecting to portal...</p>
+</body>
+</html>

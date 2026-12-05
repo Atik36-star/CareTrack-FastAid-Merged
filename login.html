@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>CareTrack | Staff Portal</title>
+    <title>CareTrack + FastAid | Account Sign-in</title>
 
     <link rel="stylesheet" href="login.css">
 </head>
@@ -19,7 +19,7 @@
 
             <div class="brand">
                 <div class="brand-mark">+</div>
-                <span>CareTrack</span>
+                <span>CareTrack + FastAid</span>
             </div>
 
             <div class="sidebar-content">
@@ -61,7 +61,7 @@
             </div>
 
             <div class="sidebar-footer">
-                CARETRACK HEALTHCARE MANAGEMENT SYSTEM
+                    CARETRACK + FASTAID SHARED ACCOUNT ACCESS
             </div>
 
         </aside>
@@ -72,15 +72,15 @@
 
             <div class="mobile-brand">
                 <div class="brand-mark">+</div>
-                <span>CareTrack</span>
+                <span>CareTrack + FastAid</span>
             </div>
 
             <div class="login-card">
 
                 <div class="login-heading">
-                    <span class="eyebrow">STAFF ACCESS PORTAL</span>
+                    <span class="eyebrow">CARETRACK + FASTAID ACCOUNT PORTAL</span>
                     <h2>Welcome back</h2>
-                    <p>Sign in with your registered staff account.</p>
+                    <p>Sign in with your registered account and choose your workspace role below.</p>
                 </div>
 
 
@@ -93,23 +93,26 @@
                         <select id="userRole" required>
                             <option value="">Choose your role</option>
                             <option value="admin">System Administrator</option>
+                            <option value="care_staff">CareTrack Staff</option>
                             <option value="doctor">Doctor</option>
                             <option value="nurse">Nurse</option>
                             <option value="receptionist">Receptionist</option>
                             <option value="lab">Lab Technician</option>
                             <option value="pharmacist">Pharmacist</option>
+                            <option value="patient">FastAid Patient</option>
+                            <option value="volunteer">FastAid Volunteer</option>
                         </select>
                     </div>
 
 
                     <div class="form-group">
-                        <label for="username">Employee ID or username</label>
+                        <label for="username">Registered email address</label>
 
                         <input
-                            type="text"
+                            type="email"
                             id="username"
-                            placeholder="e.g. DOC001"
-                            autocomplete="username"
+                            placeholder="name@example.com"
+                            autocomplete="email"
                             required
                         >
                     </div>
@@ -147,7 +150,7 @@
                             Keep me signed in
                         </label>
 
-                        <span>Authorized staff only</span>
+                        <span>Authorized account access</span>
 
                     </div>
 
@@ -156,7 +159,7 @@
 
 
                     <button type="submit" id="loginButton">
-                        Sign in to CareTrack
+                        Sign in to your account
                         <span>→</span>
                     </button>
 
@@ -172,10 +175,7 @@
 
                     <strong>Development environment</strong>
 
-                    <p>
-                        Use the demonstration accounts configured
-                        for your project to test each staff role.
-                    </p>
+                    <p>Public demo passwords are disabled. Ask your project administrator to create a test account and share its credentials privately.</p>
 
                     <button type="button" id="showDemoAccounts">
                         View demo accounts
@@ -187,7 +187,7 @@
 
 
                 <p class="login-footer">
-                    © 2026 CareTrack · Healthcare Management System
+                    © 2026 CareTrack + FastAid · Shared Account Access
                 </p>
 
             </div>
@@ -198,6 +198,7 @@
 
 
     <!-- LOGIN JAVASCRIPT -->
+    <script src="/fastaid/assets/js/api.js"></script>
     <script src="./login.js"></script>
 
 </body>

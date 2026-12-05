@@ -1,33 +1,3 @@
-<?php
-// CareTrack Doctor Workspace authentication guard
-require_once __DIR__ . '/../../includes/auth.php';
-require_once __DIR__ . '/../../includes/csrf.php';
-require_once __DIR__ . '/../../includes/db.php';
-
-// Start session securely
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-// Redirect unauthenticated users to the login page
-if (!is_logged_in()) {
-    header('Location: /login.php');
-    exit;
-}
-
-// Only care_staff and admin may access the Doctor Workspace
-$role = current_role();
-if ($role !== 'care_staff' && $role !== 'admin') {
-    // Send other roles to their own dashboard
-    $destinations = [
-        'patient'   => '/fastaid/patient-dashboard.html',
-        'volunteer' => '/fastaid/volunteer-dashboard.html',
-    ];
-    $target = $destinations[$role] ?? '/login.php';
-    header('Location: ' . $target);
-    exit;
-}
-?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,6 +5,39 @@ if ($role !== 'care_staff' && $role !== 'admin') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CareTrack | Doctor Workspace</title>
   <link rel="stylesheet" href="style.css">
+  <script src="/fastaid/assets/js/api.js"></script>
+  <script>
+    (async function protectCareTrack() {
+      const result = await window.api.get_me();
+      if (!result.success || !result.data || !result.data.user) { window.location.replace('/login.html'); return; }
+      const user = result.data.user;
+      const permitted = ['admin','care_staff','doctor','nurse','receptionist','lab','pharmacist'];
+      if (!permitted.includes(user.role)) { window.location.replace(user.role === 'volunteer' ? '/fastaid/volunteer-dashboard.html' : '/fastaid/patient-dashboard.html'); return; }
+      window.careTrackUser = user;
+      const sessionStore = sessionStorage.getItem('caretrack_fastaid_session_v1') ? sessionStorage : localStorage;
+      sessionStore.setItem('caretrackUser', JSON.stringify(user));
+      const legacy = {
+        patients:'caretrackDoctorPatients_v1', history:'caretrackDoctorHistory_v1', medications:'caretrackDoctorMedications_v1', reports:'caretrackDoctorReports_v1',
+        vitals:'caretrackDoctorVitals_v1', care:'caretrackDoctorCare_v1', emergency:'caretrackEmergencyAlerts_v1', icu:'caretrackICUPatients_v1',
+        observations:'caretrackICUObservations_v1', notes:'caretrackICUNotes_v1', family:'caretrackFamilyUpdates_v1'
+      };
+      const marker = 'caretrackLegacyImport:' + user.id;
+      if (!localStorage.getItem(marker)) {
+        const hasOldData = Object.values(legacy).some(key => localStorage.getItem(key));
+        if (hasOldData) {
+          const importData = window.confirm('This browser contains older CareTrack records. Import them to the account you just signed in with? Continue only if those records belong to your authorized care team. The original browser data will be kept.');
+          if (importData) for (const [category, key] of Object.entries(legacy)) {
+            const value = localStorage.getItem(key);
+            if (value && !localStorage.getItem(`caretrack:${user.id}:${category}`)) localStorage.setItem(`caretrack:${user.id}:${category}`, value);
+          }
+          localStorage.setItem(marker, importData ? 'imported' : 'skipped');
+        }
+      }
+      const dashboardScript = document.createElement('script');
+      dashboardScript.src = 'script.js';
+      document.body.appendChild(dashboardScript);
+    })().catch(() => window.location.replace('/login.html'));
+  </script>
 </head>
 <body>
 <div class="app-shell">
@@ -56,10 +59,10 @@ if ($role !== 'care_staff' && $role !== 'admin') {
       <span class="nav-caption">CRITICAL CARE</span>
       <a href="#emergency" class="nav-link" data-section="emergency"><span>⚠</span> Emergency Alerts <b class="nav-count" id="navAlertCount">0</b></a>
       <a href="#icu" class="nav-link" data-section="icu"><span>♥</span> ICU Command Center</a>
-      <a href="/fastaid/index.php" class="nav-link">⚡ FastAid Emergency</a>
+      <a href="/fastaid/" class="nav-link">⚡ FastAid Emergency</a>
     </nav>
     <div class="sidebar-footer">
-      <div class="demo-note"><strong>Demo workspace</strong><small>Data is saved in this browser only.</small></div>
+      <div class="demo-note"><strong>Connected Workspace</strong><small>Persistent Supabase storage</small></div>
       <button class="logout-btn" id="logoutBtn" type="button">↪ Sign out</button>
     </div>
   </aside>
@@ -182,18 +185,13 @@ if ($role !== 'care_staff' && $role !== 'admin') {
 
       <!-- EMERGENCY -->
       <section class="content-section" id="emergency">
-        <div class="section-intro"><div><span class="eyebrow">CRITICAL RESPONSE</span><h2>Emergency Alert Center</h2><p>Review and respond to emergency alerts submitted by nursing staff.</p></div><span class="status-pill status-info">DEMO • Browser storage</span></div>
+        <div class="section-intro"><div><span class="eyebrow">CRITICAL RESPONSE</span><h2>Emergency Alert Center</h2><p>Review and respond to emergency alerts submitted by nursing staff.</p></div><span class="status-pill status-info">CONNECTED • Supabase</span></div>
         <div class="stats-grid three">
           <article class="stat-card"><div class="stat-top"><span>Open alerts</span><span class="stat-icon amber">!</span></div><strong id="pendingAlertCount">0</strong><small>Not yet resolved</small></article>
           <article class="stat-card"><div class="stat-top"><span>Critical alerts</span><span class="stat-icon red">⚠</span></div><strong id="criticalAlertCount">0</strong><small>Critical priority and open</small></article>
           <article class="stat-card"><div class="stat-top"><span>Resolved alerts</span><span class="stat-icon green">✓</span></div><strong id="resolvedAlertCount">0</strong><small>Marked resolved</small></article>
         </div>
-        <article class="panel"><div class="panel-heading"><div><h3>Incoming alerts</h3><p>Alerts shared by other roles in this browser will appear here.</p></div><button class="btn btn-outline" id="demoAlertBtn">＋ Add demo alert</button></div><div class="alert-list" id="emergencyAlertList"><p class="empty-state">No emergency alerts available.</p></div></article>
-        <article class="panel"><h3>Doctor response</h3><form id="doctorResponseForm" class="form-grid">
-          <label>Emergency alert<select id="responseAlertId" required><option value="">Select an alert</option></select></label>
-          <label class="span-2">Response / instruction<textarea id="doctorResponse" rows="3" required maxlength="1000" placeholder="Document the response or instruction…"></textarea></label>
-          <div class="form-actions span-2"><button class="btn btn-primary">Save response</button><p class="form-message" id="doctorResponseMessage"></p></div>
-        </form></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Incoming alerts</h3><p>Alerts shared by other roles will appear here.</p></div></div><div class="alert-list" id="emergencyAlertList"><p class="empty-state">No emergency alerts available.</p></div></article>
       </section>
 
       <!-- ICU -->
@@ -210,22 +208,10 @@ if ($role !== 'care_staff' && $role !== 'admin') {
           <div class="form-actions span-2"><button class="btn btn-primary">Add to ICU</button><p class="form-message" id="icuPatientMessage"></p></div>
         </form></article>
         <article class="panel"><h3>Current ICU patients</h3><div class="table-wrap"><table><thead><tr><th>Patient</th><th>ID</th><th>Bed</th><th>Admission</th><th>Support</th><th>Action</th></tr></thead><tbody id="icuPatientTableBody"></tbody></table></div></article>
-        <article class="panel"><h3>Ventilator & respiratory observations</h3><p class="panel-subtitle">Manual entry only. These values are not connected to bedside equipment.</p><form id="icuObservationForm" class="form-grid">
-          <label>ICU patient<select id="observationPatient" required></select></label><label>Observation time<input id="observationTime" type="datetime-local" required></label>
-          <label>SpO₂ (%)<input id="spo2" type="number" min="0" max="100" step="0.1" required></label><label>FiO₂ (%)<input id="fio2" type="number" min="21" max="100" step="1" required></label>
-          <label>PEEP (cmH₂O)<input id="peep" type="number" min="0" max="40" step="0.5" required></label><label>Respiratory rate (/min)<input id="respiratoryRate" type="number" min="0" max="100" required></label>
-          <label>Tidal volume (mL)<input id="tidalVolume" type="number" min="0" max="2000" required></label>
-          <div class="form-actions span-2"><button class="btn btn-primary">Save observation</button><p class="form-message" id="observationMessage"></p></div>
-        </form><div class="table-wrap"><table><thead><tr><th>Patient</th><th>SpO₂</th><th>FiO₂</th><th>PEEP</th><th>Resp. rate</th><th>Tidal volume</th><th>Time</th></tr></thead><tbody id="icuObservationTableBody"></tbody></table></div></article>
-        <div class="dashboard-grid">
-          <article class="panel"><h3>ICU clinical notes</h3><form id="icuNotesForm" class="stack-form"><label>ICU patient<select id="icuNotesPatient" required></select></label><label>Clinical note<textarea id="icuClinicalNotes" rows="4" required maxlength="1500" placeholder="Enter a clinical note…"></textarea></label><button class="btn btn-primary">Save clinical note</button><p class="form-message" id="icuNotesMessage"></p></form><div class="notes-list" id="icuClinicalNotesList"></div></article>
-          <article class="panel"><h3>Family communication</h3><p class="panel-subtitle">Draft an update, then approve it before it is marked family-ready.</p><form id="familyUpdateForm" class="stack-form"><label>ICU patient<select id="familyPatient" required></select></label><label>Update<textarea id="familyUpdateText" rows="4" required maxlength="1500" placeholder="Write a clear, approved-for-review update…"></textarea></label><button class="btn btn-primary">Save as draft</button><p class="form-message" id="familyUpdateMessage"></p></form><div class="notes-list" id="familyUpdateList"></div></article>
-        </div>
       </section>
-      <footer class="page-footer">CareTrack prototype · For demonstration and academic use only</footer>
+      <footer class="page-footer">CareTrack · Connected Healthcare Platform</footer>
     </div>
   </main>
 </div>
-<script src="script.js"></script>
 </body>
 </html>

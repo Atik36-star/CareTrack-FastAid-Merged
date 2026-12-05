@@ -1,315 +1,61 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('loginForm');
+  const message = document.getElementById('loginMessage');
+  const password = document.getElementById('password');
+  const role = document.getElementById('userRole');
+  const email = document.getElementById('username');
+  const remember = document.getElementById('rememberMe');
+  const button = document.getElementById('loginButton');
+  const toggle = document.getElementById('togglePassword');
+  const showDemo = document.getElementById('showDemoAccounts');
+  const demoBox = document.getElementById('demoAccounts');
 
-document.addEventListener("DOMContentLoaded", function () {
+  if (!form || !message || !password || !role || !email || !button || !window.api) {
+    console.error('Sign-in is unavailable: required page elements or API client are missing.');
+    return;
+  }
+  if (toggle) toggle.addEventListener('click', () => {
+    const reveal = password.type === 'password';
+    password.type = reveal ? 'text' : 'password';
+    toggle.textContent = reveal ? 'Hide' : 'Show';
+  });
+  if (showDemo && demoBox) showDemo.addEventListener('click', () => {
+    demoBox.hidden = !demoBox.hidden;
+    demoBox.textContent = demoBox.hidden ? '' : 'No public demo passwords are enabled. Ask your project administrator to create a test account and share credentials privately.';
+    showDemo.textContent = demoBox.hidden ? 'View demo accounts' : 'Hide demo accounts';
+  });
 
-    console.log("CareTrack Login JavaScript Loaded Successfully!");
-
-    // ==========================================
-    // 1. GET HTML ELEMENTS
-    // ==========================================
-
-    const loginForm = document.getElementById("loginForm");
-    const loginMessage = document.getElementById("loginMessage");
-    const passwordInput = document.getElementById("password");
-    const roleInput = document.getElementById("userRole");
-    const usernameInput = document.getElementById("username");
-    const rememberMe = document.getElementById("rememberMe");
-    const loginButton = document.getElementById("loginButton");
-
-    const togglePassword = document.getElementById("togglePassword");
-    const showDemoAccounts = document.getElementById("showDemoAccounts");
-    const demoAccountsContainer = document.getElementById("demoAccounts");
-
-    // Check whether all required elements exist
-
-    if (
-        !loginForm ||
-        !loginMessage ||
-        !passwordInput ||
-        !roleInput ||
-        !usernameInput ||
-        !rememberMe ||
-        !loginButton
-    ) {
-        console.error("Login error: One or more HTML elements are missing.");
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    message.textContent = '';
+    button.disabled = true;
+    button.textContent = 'Checking account...';
+    try {
+      const result = await api.login({ email: email.value.trim(), password: password.value, role: role.value, remember: Boolean(remember && remember.checked) });
+      if (!result.success) {
+        message.textContent = result.error || 'Sign-in failed. Check your details and try again.';
+        message.style.color = '#dc2626';
         return;
+      }
+      const user = result.data && result.data.user;
+      if (!user) {
+        message.textContent = 'The account response was incomplete. Please try again.';
+        message.style.color = '#dc2626';
+        return;
+      }
+      message.textContent = 'Sign-in successful. Opening your workspace…';
+      message.style.color = '#087f78';
+      button.textContent = 'Opening workspace...';
+      const fastaid = ['patient', 'volunteer'].includes(user.role);
+      window.setTimeout(() => window.location.replace(fastaid
+        ? (user.role === 'patient' ? '/fastaid/patient-dashboard.html' : '/fastaid/volunteer-dashboard.html')
+        : '/caretrack/index.html'), 250);
+    } catch (_) {
+      message.textContent = 'Could not connect to sign in. Check your connection and try again.';
+      message.style.color = '#dc2626';
+    } finally {
+      button.disabled = false;
+      if (button.textContent === 'Checking account...') button.textContent = 'Sign in to your account →';
     }
-
-
-    // ==========================================
-    // 2. DEMONSTRATION STAFF ACCOUNTS
-    // ==========================================
-
-    const staffAccounts = [
-        {
-            id: "ADM001",
-            username: "admin",
-            password: "admin123",
-            name: "System Administrator",
-            role: "admin"
-        },
-        {
-            id: "DOC001",
-            username: "doctor",
-            password: "doc123",
-            name: "Dr. Rahman",
-            role: "doctor"
-        },
-        {
-            id: "DOC002",
-            username: "doctor2",
-            password: "doc456",
-            name: "Dr. Ahmed",
-            role: "doctor"
-        },
-        {
-            id: "NUR001",
-            username: "nurse",
-            password: "nurse123",
-            name: "Nurse Ayesha",
-            role: "nurse"
-        },
-        {
-            id: "NUR002",
-            username: "nurse2",
-            password: "nurse456",
-            name: "Nurse Sara",
-            role: "nurse"
-        },
-        {
-            id: "REC001",
-            username: "reception",
-            password: "rec123",
-            name: "Reception Staff",
-            role: "receptionist"
-        },
-        {
-            id: "LAB001",
-            username: "lab",
-            password: "lab123",
-            name: "Lab Technician",
-            role: "lab"
-        },
-        {
-            id: "PHA001",
-            username: "pharmacy",
-            password: "pha123",
-            name: "Pharmacy Staff",
-            role: "pharmacist"
-        }
-    ];
-
-
-    // ==========================================
-    // 3. SHOW / HIDE PASSWORD
-    // ==========================================
-
-    if (togglePassword) {
-
-        togglePassword.addEventListener("click", function () {
-
-            const isHidden = passwordInput.type === "password";
-
-            passwordInput.type = isHidden ? "text" : "password";
-
-            togglePassword.textContent = isHidden ? "Hide" : "Show";
-
-        });
-
-    }
-
-
-    // ==========================================
-    // 4. DISPLAY DEMO ACCOUNTS
-    // ==========================================
-
-    if (showDemoAccounts && demoAccountsContainer) {
-
-        showDemoAccounts.addEventListener("click", function () {
-
-            demoAccountsContainer.hidden = !demoAccountsContainer.hidden;
-
-            if (!demoAccountsContainer.hidden) {
-
-                demoAccountsContainer.innerHTML = "";
-
-                staffAccounts.forEach(function (account) {
-
-                    const item = document.createElement("div");
-                    item.className = "demo-account";
-
-                    const identity = document.createElement("span");
-
-                    identity.textContent =
-                        account.role.toUpperCase() + " · " + account.id;
-
-                    const username = document.createElement("strong");
-
-                    username.textContent = account.username;
-
-                    item.appendChild(identity);
-                    item.appendChild(username);
-
-                    demoAccountsContainer.appendChild(item);
-
-                });
-
-                showDemoAccounts.textContent = "Hide demo accounts";
-
-            } else {
-
-                showDemoAccounts.textContent = "View demo accounts";
-
-            }
-
-        });
-
-    }
-
-
-    // ==========================================
-    // 5. LOGIN PROCESS
-    // ==========================================
-
-    loginForm.addEventListener("submit", function (event) {
-
-        event.preventDefault();
-
-        console.log("Login form submitted!");
-
-        const selectedRole = roleInput.value;
-
-        const enteredUsername =
-            usernameInput.value.trim().toLowerCase();
-
-        const enteredPassword = passwordInput.value;
-
-        const shouldRemember = rememberMe.checked;
-
-        loginMessage.textContent = "";
-        loginButton.disabled = false;
-        loginButton.textContent = "Checking account...";
-
-
-        // Find matching staff account
-
-        const account = staffAccounts.find(function (user) {
-
-            const usernameMatches =
-                user.username.toLowerCase() === enteredUsername ||
-                user.id.toLowerCase() === enteredUsername;
-
-            const passwordMatches =
-                user.password === enteredPassword;
-
-            const roleMatches =
-                user.role === selectedRole;
-
-            return usernameMatches && passwordMatches && roleMatches;
-
-        });
-
-
-        // ==========================================
-        // 6. INVALID LOGIN
-        // ==========================================
-
-        if (!account) {
-
-            loginMessage.textContent =
-                "Invalid credentials or incorrect role. Please try again.";
-
-            loginMessage.style.color = "#dc2626";
-
-            loginButton.disabled = false;
-            loginButton.textContent = "Sign in to CareTrack →";
-
-            console.warn("Login failed.");
-
-            return;
-
-        }
-
-
-        // ==========================================
-        // 7. CREATE USER SESSION
-        // ==========================================
-
-        const userSession = {
-
-            id: account.id,
-            username: account.username,
-            name: account.name,
-            role: account.role,
-            loginTime: new Date().toISOString()
-
-        };
-
-
-        // Clear previous login sessions
-
-        try {
-
-            sessionStorage.removeItem("caretrackUser");
-            localStorage.removeItem("caretrackUser");
-
-            // Save the new session
-
-            if (shouldRemember) {
-
-                localStorage.setItem(
-                    "caretrackUser",
-                    JSON.stringify(userSession)
-                );
-
-            } else {
-
-                sessionStorage.setItem(
-                    "caretrackUser",
-                    JSON.stringify(userSession)
-                );
-
-            }
-
-        } catch (error) {
-
-            console.error("Session storage error:", error);
-
-            loginMessage.textContent =
-                "Unable to save your login session. Please check browser storage settings.";
-
-            loginMessage.style.color = "#dc2626";
-
-            loginButton.disabled = false;
-            loginButton.textContent = "Sign in to CareTrack →";
-
-            return;
-
-        }
-
-
-        // ==========================================
-        // 8. LOGIN SUCCESS
-        // ==========================================
-
-        loginMessage.textContent =
-            "Login successful! Opening your workspace...";
-
-        loginMessage.style.color = "#087f78";
-
-        loginButton.disabled = true;
-        loginButton.textContent = "Opening workspace...";
-
-        console.log("Login successful:", account.role);
-
-        // Redirect to dashboard
-
-        setTimeout(function () {
-
-            window.location.replace("./index.html");
-
-        }, 700);
-
-    });
-
-
+  });
 });

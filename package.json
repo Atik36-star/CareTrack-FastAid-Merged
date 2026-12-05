@@ -1,0 +1,13 @@
+{
+  "name": "caretrack-fastaid",
+  "version": "1.0.0",
+  "description": "CareTrack and FastAid static frontend with Supabase-backed Vercel Functions",
+  "scripts": {
+    "build": "node scripts/build-static.js",
+    "test": "node tests/test_migration.js",
+    "check": "node --check api/api.js && node --check public/fastaid/assets/js/api.js && node --check login.js && node --check public/caretrack/script.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  }
+}

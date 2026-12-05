@@ -1,31 +1,60 @@
-/* CareTrack Doctor Workspace
-   Frontend demonstration only. Records are stored in this browser's localStorage.
-*/
+/* CareTrack Doctor Workspace. Records use an account-specific local cache and Supabase sync. */
 "use strict";
 
+const account = window.careTrackUser || {};
+const userStoragePrefix = `caretrack:${account.id || 'unavailable'}:`;
 const KEYS = {
-  patients: "caretrackDoctorPatients_v1",
-  history: "caretrackDoctorHistory_v1",
-  medications: "caretrackDoctorMedications_v1",
-  reports: "caretrackDoctorReports_v1",
-  vitals: "caretrackDoctorVitals_v1",
-  care: "caretrackDoctorCare_v1",
-  emergency: "caretrackEmergencyAlerts_v1",
-  icu: "caretrackICUPatients_v1",
-  observations: "caretrackICUObservations_v1",
-  notes: "caretrackICUNotes_v1",
-  family: "caretrackFamilyUpdates_v1"
+  patients: userStoragePrefix + "patients",
+  history: userStoragePrefix + "history",
+  medications: userStoragePrefix + "medications",
+  reports: userStoragePrefix + "reports",
+  vitals: userStoragePrefix + "vitals",
+  care: userStoragePrefix + "care",
+  emergency: userStoragePrefix + "emergency",
+  icu: userStoragePrefix + "icu",
+  observations: userStoragePrefix + "observations",
+  notes: userStoragePrefix + "notes",
+  family: userStoragePrefix + "family"
 };
 
 const $ = id => document.getElementById(id);
+let cloudSyncReady = false;
+let cloudSyncTimer = null;
 const read = key => {
   try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
   catch (error) { console.error("CareTrack read error", error); return []; }
 };
 const write = (key, value) => {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  try { localStorage.setItem(key, JSON.stringify(value)); if (cloudSyncReady) scheduleCloudSync(); return true; }
   catch (error) { console.error("CareTrack save error", error); alert("Could not save data in this browser."); return false; }
 };
+function scheduleCloudSync() {
+  window.clearTimeout(cloudSyncTimer);
+  cloudSyncTimer = window.setTimeout(async () => {
+    const records = Object.fromEntries(Object.entries(KEYS).map(([category, key]) => [category, read(key)]));
+    const result = await window.api.caretrack_sync(records);
+    if (!result.success) console.error('CareTrack cloud sync failed:', result.error || 'service unavailable');
+  }, 700);
+}
+async function initializeCloudSync() {
+  if (!account.id || !window.api) return;
+  const result = await window.api.caretrack_load();
+  if (!result.success) {
+    cloudSyncReady = true;
+    console.warn('CareTrack is using the local cache until Supabase is reachable.');
+    return;
+  }
+  const remote = result.data.records || {};
+  for (const [category, key] of Object.entries(KEYS)) {
+    const localRows = read(key);
+    const merged = new Map();
+    for (const row of Array.isArray(remote[category]) ? remote[category] : []) merged.set(row && row.id ? String(row.id) : JSON.stringify(row), row);
+    for (const row of localRows) merged.set(row && row.id ? String(row.id) : JSON.stringify(row), row);
+    localStorage.setItem(key, JSON.stringify(Array.from(merged.values())));
+  }
+  cloudSyncReady = true;
+  scheduleCloudSync();
+}
 const id = () => "CT-" + Date.now() + "-" + Math.random().toString(36).slice(2,7);
 const nowLocal = () => { const d = new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
 const today = () => new Date().toISOString().slice(0,10);
@@ -71,10 +100,8 @@ document.querySelectorAll(".nav-link").forEach(a=>a.addEventListener("click",e=>
 
 document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showSection(a.dataset.go);}));
 $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
-$("logoutBtn").addEventListener("click",()=>{if(confirm("Sign out of the Doctor workspace?")){sessionStorage.removeItem("caretrackUser");localStorage.removeItem("caretrackUser");alert("You have left the demo workspace.");}});
-const userRaw=sessionStorage.getItem("caretrackUser")||localStorage.getItem("caretrackUser");
-let userName="Dr. Rahman";
-if(userRaw){try{const user=JSON.parse(userRaw); if(user.name)userName=user.name;}catch(e){}}
+$("logoutBtn").addEventListener("click",async()=>{if(confirm("Sign out of the CareTrack workspace?")){await window.api.logout();window.location.replace('/login.html');}});
+let userName=account.full_name||account.name||"CareTrack Staff";
 $("doctorName").textContent=userName;$("welcomeName").textContent=userName.replace(/^Dr\.?\s*/i,"");
 $("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 if(location.hash && sectionTitles[location.hash.slice(1)])showSection(location.hash.slice(1));
@@ -186,15 +213,10 @@ function renderDashboard(){
   if(!items.length){const p=document.createElement("p");p.className="empty-state";p.textContent="No priority items at the moment.";priority.appendChild(p);}else items.forEach(item=>{const a=document.createElement("a");a.href="#"+item.target;a.className="priority-item";a.style.textDecoration="none";a.innerHTML="";const left=document.createElement("div");const strong=document.createElement("strong");strong.textContent=item.title;const small=document.createElement("small");small.textContent=item.sub;left.append(strong,small);const arrow=document.createElement("span");arrow.textContent="→";arrow.style.color="var(--teal)";a.append(left,arrow);a.addEventListener("click",e=>{e.preventDefault();showSection(item.target);});priority.appendChild(a);});
 }
 function renderAll(){renderSimpleTable(KEYS.history,"historyTableBody",[["patientName"],["diagnosis"],["date"],["notes"]]);renderSimpleTable(KEYS.medications,"medicationTableBody",[["patientName"],["name"],["dosage"],["frequency"],["startDate"]]);renderSimpleTable(KEYS.reports,"reportTableBody",[["patientName"],["name"],["date"],["result"]]);renderSimpleTable(KEYS.vitals,"vitalTableBody",[["patientName"],["bloodPressure"],["heartRate"],["temperature"],["date",dateText]]);renderSimpleTable(KEYS.care,"careTableBody",[["patientName"],["title"],["description"],["date"]]);renderEmergencyAlerts();renderICUPatients();renderICUObservations();renderICUNotes();renderFamilyUpdates();renderDashboard();}
-function seedDemoPatients(){if(patientList().length)return;write(KEYS.patients,[
-  {id:id(),name:"Rahim Ahmed",patientId:"PT001",age:52,gender:"Male",condition:"Hypertension",status:"Active",createdAt:new Date().toISOString()},
-  {id:id(),name:"Fatima Akter",patientId:"PT002",age:45,gender:"Female",condition:"Diabetes",status:"Active",createdAt:new Date().toISOString()},
-  {id:id(),name:"Karim Hasan",patientId:"PT003",age:60,gender:"Male",condition:"Stroke Recovery",status:"Monitoring",createdAt:new Date().toISOString()}
-]);}
-seedDemoPatients();
 refreshPatientSelects();
 $("vitalDate").value=nowLocal();$("observationTime").value=nowLocal();
 renderPatients();renderAll();
+initializeCloudSync().then(()=>{refreshPatientSelects();renderPatients();renderAll();}).catch(error=>console.error('CareTrack sync initialization failed:',error));
 
-// Update the dashboard when another CareTrack role writes shared demo data in this browser.
+// Update the dashboard when another tab for this account changes its local cache.
 window.addEventListener("storage",event=>{if(Object.values(KEYS).includes(event.key))renderAll();});
