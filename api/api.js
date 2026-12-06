@@ -108,7 +108,7 @@ module.exports = async (req, res) => {
       const created = await publicAuth.auth.signUp({ email, password, options: { data: { full_name: fullName, name: fullName, role } } });
       if (created.error || !created.data.user || (created.data.user.identities && created.data.user.identities.length === 0)) {
         console.error('Supabase registration failed:', created.error?.code || 'unknown');
-        return fail(res, 400, 'Could not create the account. Check the details or use a different email.');
+        return fail(res, 400, created.error?.message || 'Could not create the account. Check the details or use a different email.');
       }
       const authUser = created.data.user;
       const profileData = {
@@ -123,7 +123,7 @@ module.exports = async (req, res) => {
       const profile = await admin.from('profiles').upsert(profileData, { onConflict: 'id' });
       if (profile.error) {
         console.error('Profile creation failed:', profile.error.code || 'unknown');
-        return fail(res, 500, 'Account setup failed. Please try again.');
+        return fail(res, 500, profile.error.message || 'Account setup failed. Please try again.');
       }
       return ok(res, { user: { id: authUser.id, email, name: fullName, role }, access_token: created.data.session?.access_token || null, refresh_token: created.data.session?.refresh_token || null, expires_at: created.data.session?.expires_at || null, requiresEmailConfirmation: !created.data.session });
     }

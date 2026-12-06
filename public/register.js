@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const result = await api.register(data);
       if (!result.success) {
-        message.textContent = result.error || 'Registration failed. Check your details and try again.';
+        message.textContent = result.error || result.data?.error || result.message || 'Registration failed. Check your details and try again.';
         message.style.color = '#dc2626';
         return;
       }
@@ -43,8 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
       form.reset();
       role.value = 'patient';
       updateRole();
-    } catch (_) {
-      message.textContent = 'Could not connect to registration. Check your connection and try again.';
+    } catch (error) {
+      message.textContent = error?.message || 'Could not connect to registration. Check your connection and try again.';
       message.style.color = '#dc2626';
     } finally {
       button.disabled = false;
