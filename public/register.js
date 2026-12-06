@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!form || !role || !volunteerFields || !message || !button || !window.api) return;
 
   const requestedRole = new URLSearchParams(window.location.search).get('role');
-  if (requestedRole === 'volunteer') role.value = 'volunteer';
+  if (['patient', 'volunteer'].includes(requestedRole)) role.value = requestedRole;
   const updateRole = () => { volunteerFields.hidden = role.value !== 'volunteer'; };
   role.addEventListener('change', updateRole);
   updateRole();

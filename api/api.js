@@ -88,7 +88,11 @@ module.exports = async (req, res) => {
   }
   if (!['GET', 'POST'].includes(req.method)) return fail(res, 405, 'Method not allowed.');
   const action = text(req.query.action);
-  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  let body = req.body;
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch (_) { body = {}; }
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
 
   try {
     if (!admin || !publicAuth) return fail(res, 503, 'Supabase is not configured. Set SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY in the private Vercel environment settings.');
@@ -98,9 +102,10 @@ module.exports = async (req, res) => {
       const email = text(body.email).toLowerCase();
       const password = typeof body.password === 'string' ? body.password : '';
       const fullName = text(body.name || body.full_name);
-      const role = body.role === 'volunteer' ? 'volunteer' : 'patient';
+      const role = text(body.role).toLowerCase();
       if (!isEmail(email) || password.length < 8 || fullName.length < 2) return fail(res, 400, 'Enter a valid email, a password with at least 8 characters, and your full name.');
-      const created = await publicAuth.auth.signUp({ email, password, options: { data: { full_name: fullName } } });
+      if (!['patient', 'volunteer'].includes(role)) return fail(res, 403, 'Only patient and volunteer accounts can be self-registered. Contact an administrator for a staff account.');
+      const created = await publicAuth.auth.signUp({ email, password, options: { data: { full_name: fullName, name: fullName, role } } });
       if (created.error || !created.data.user || (created.data.user.identities && created.data.user.identities.length === 0)) {
         console.error('Supabase registration failed:', created.error?.code || 'unknown');
         return fail(res, 400, 'Could not create the account. Check the details or use a different email.');
