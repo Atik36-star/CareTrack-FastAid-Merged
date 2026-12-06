@@ -25,6 +25,7 @@ body {
 }
 
 .auth-layout {
+    width: 100%;
     min-height: 100vh;
     display: grid;
     grid-template-columns: 0.95fr 1.05fr;
@@ -139,6 +140,35 @@ body {
     width: 100%;
     max-width: 430px;
 }
+
+.auth-switch {
+    margin-top: 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.auth-switch a {
+    color: var(--teal);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-switch a:hover { text-decoration: underline; }
+
+.register-card { max-width: 520px; }
+.register-card .login-heading { margin-bottom: 24px; }
+.register-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+}
+.register-grid .form-group { min-width: 0; }
+.register-grid .form-group.full-width { grid-column: 1 / -1; }
+.register-card .form-group select,
+.register-card .form-group input { height: 46px; }
+.register-card #registerMessage { min-height: 18px; font-size: 12px; margin: 0 0 10px; }
+.register-submit { width: 100%; }
 
 .login-heading {
     margin-bottom: 30px;
@@ -375,4 +405,7 @@ body {
     .login-heading h2 {
         font-size: 28px;
     }
+
+    .register-grid { grid-template-columns: 1fr; }
+    .register-grid .form-group.full-width { grid-column: auto; }
 }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b6662">
+    <title>Create Account | CareTrack</title>
+    <link rel="stylesheet" href="/login.css">
+</head>
+<body>
+    <div class="auth-layout">
+        <aside class="auth-sidebar">
+            <div class="brand"><div class="brand-mark">+</div><span>CareTrack</span></div>
+            <div class="sidebar-content">
+                <span class="eyebrow">ONE CONNECTED HEALTHCARE COMMUNITY</span>
+                <h1>Care teams and communities, connected.</h1>
+                <p>Create one account to access CareTrack and its FastAid emergency assistance feature.</p>
+                <div class="feature"><span>01</span><div><strong>Coordinated patient care</strong><small>Keep essential patient information organized.</small></div></div>
+                <div class="feature"><span>02</span><div><strong>Community assistance</strong><small>Connect patients with approved volunteers.</small></div></div>
+                <div class="feature"><span>03</span><div><strong>One account</strong><small>Use the same sign-in across CareTrack.</small></div></div>
+            </div>
+            <div class="sidebar-footer">CARETRACK ACCOUNT REGISTRATION</div>
+        </aside>
+        <main class="auth-main">
+            <div class="mobile-brand"><div class="brand-mark">+</div><span>CareTrack</span></div>
+            <section class="login-card register-card" aria-labelledby="registerTitle">
+                <header class="login-heading">
+                    <span class="eyebrow">CARETRACK ACCOUNT PORTAL</span>
+                    <h2 id="registerTitle">Create your account</h2>
+                    <p>Register as a patient or volunteer to use FastAid.</p>
+                </header>
+                <form id="registerForm">
+                    <div class="register-grid">
+                        <div class="form-group full-width"><label for="registerRole">Account type</label><select id="registerRole" required><option value="patient">Patient</option><option value="volunteer">Volunteer</option></select></div>
+                        <div class="form-group full-width"><label for="registerName">Full name</label><input id="registerName" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" placeholder="Your full name" required></div>
+                        <div class="form-group"><label for="registerEmail">Email address</label><input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required></div>
+                        <div class="form-group"><label for="registerPhone">Phone (optional)</label><input id="registerPhone" name="phone" type="tel" autocomplete="tel" placeholder="Phone number"></div>
+                        <div class="form-group full-width"><label for="registerPassword">Password</label><input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+                        <div id="volunteerFields" class="full-width" hidden>
+                            <div class="register-grid">
+                                <div class="form-group"><label for="registerCertification">Qualification</label><select id="registerCertification"><option>First Aid</option><option>CPR</option><option>EMT-B</option></select></div>
+                                <div class="form-group"><label for="registerYears">Years of experience</label><input id="registerYears" type="number" min="0" max="50" value="0"></div>
+                                <div class="form-group full-width"><label for="registerCertNumber">Certificate number (optional)</label><input id="registerCertNumber" type="text" placeholder="Training certificate number"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="registerMessage" role="status" aria-live="polite"></p>
+                    <button type="submit" id="registerButton" class="register-submit">Create account <span>→</span></button>
+                </form>
+                <p class="auth-switch">Already registered? <a href="/login.html">Sign in</a></p>
+                <p class="login-footer"><a href="/">← Back to CareTrack home</a></p>
+            </section>
+        </main>
+    </div>
+    <script src="/fastaid/assets/js/api.js"></script>
+    <script src="/register.js"></script>
+</body>
+</html>

@@ -26,7 +26,7 @@ function publicPathFromUrl(url, pageFile) {
 
 console.log('CareTrack + FastAid deployment checks');
 const required = [
-  'public/index.html','public/login.html','public/login.css','public/login.js',
+  'public/index.html','public/login.html','public/login.css','public/login.js','public/register.html','public/register.js',
   'public/caretrack/index.html','public/caretrack/script.js','public/caretrack/style.css',
   'public/fastaid/index.html','public/fastaid/assets/js/api.js','public/fastaid/assets/js/auth-guard.js',
   'public/fastaid/change-password.html','public/fastaid/manifest.json','public/fastaid/sw.js',
@@ -41,17 +41,35 @@ const deployedFiles = walk(publicRoot).filter(file => /\.(html|js|css)$/.test(fi
 const htmlFiles = deployedFiles.filter(file => file.endsWith('.html'));
 const loginFormCount = htmlFiles.reduce((count, file) => count + (fs.readFileSync(file, 'utf8').match(/<form\b[^>]*\bid=["']loginForm["']/gi) || []).length, 0);
 assert(loginFormCount === 1, `only one login form exists across deployed pages (found ${loginFormCount})`);
+const registerFormCount = htmlFiles.reduce((count, file) => count + (fs.readFileSync(file, 'utf8').match(/<form\b[^>]*\bid=["']registerForm["']/gi) || []).length, 0);
+assert(registerFormCount === 1, `only one registration form exists across deployed pages (found ${registerFormCount})`);
 const sharedLogin = fs.readFileSync(path.join(publicRoot, 'login.html'), 'utf8');
 assert(/<form\b[^>]*\bid=["']loginForm["']/i.test(sharedLogin) && /id=["']password["']/i.test(sharedLogin), 'the shared /login.html contains the sole sign-in form');
 const fastaidLogin = fs.readFileSync(path.join(publicRoot, 'fastaid/login.html'), 'utf8');
 assert(fastaidLogin.includes("window.location.replace('/login.html')"), 'FastAid legacy login URL redirects to the shared login page');
 assert(fastaidLogin.includes('http-equiv="refresh" content="0; url=/login.html"') && fastaidLogin.includes('href="/login.html"'), 'FastAid redirect has refresh and fallback links to the shared page');
+const sharedRegister = fs.readFileSync(path.join(publicRoot, 'register.html'), 'utf8');
+assert(/<form\b[^>]*\bid=["']registerForm["']/i.test(sharedRegister), 'the shared /register.html contains the sole registration form');
+const fastaidRegister = fs.readFileSync(path.join(publicRoot, 'fastaid/register.html'), 'utf8');
+assert(fastaidRegister.includes("window.location.replace('/register.html' + window.location.search)"), 'FastAid legacy registration URL redirects to the shared page and preserves role selection');
+assert(fastaidRegister.includes('http-equiv="refresh" content="0; url=/register.html"') && fastaidRegister.includes('href="/register.html"'), 'FastAid registration redirect has refresh and fallback links');
 const fastaidAuthGuard = fs.readFileSync(path.join(publicRoot, 'fastaid/assets/js/auth-guard.js'), 'utf8');
 assert((fastaidAuthGuard.match(/['"]\/login\.html['"]/g) || []).length >= 3, 'FastAid auth-guard fallbacks point to the shared login page');
 for (const file of ['fastaid/admin.html', 'fastaid/patient-dashboard.html', 'fastaid/volunteer-dashboard.html']) {
   const source = fs.readFileSync(path.join(publicRoot, file), 'utf8');
   assert(source.includes("'/login.html'") || source.includes('"/login.html"'), `FastAid logout routes to shared login: ${file}`);
 }
+for (const file of ['fastaid/patient-dashboard.html', 'fastaid/volunteer-dashboard.html']) {
+  const source = fs.readFileSync(path.join(publicRoot, file), 'utf8');
+  assert(/<a\b[^>]*href=["']\/login\.html["'][^>]*>Logout<\/a>/i.test(source), `FastAid logout fallback link routes to shared login: ${file}`);
+}
+assert(!/<a\b[^>]*href=["'](?:\.\/)?login\.html["'][^>]*>Logout<\/a>/i.test(
+  ['fastaid/admin.html', 'fastaid/patient-dashboard.html', 'fastaid/volunteer-dashboard.html']
+    .map(file => fs.readFileSync(path.join(publicRoot, file), 'utf8')).join('\n')
+), 'FastAid logout links do not point to a feature-local login page');
+assert(!/<a\b[^>]*href=["'](?:\.\/)?index\.html["'][^>]*>\s*(?:←\s*)?Back to Home\s*<\/a>/i.test(
+  walk(path.join(publicRoot, 'fastaid')).filter(file => file.endsWith('.html')).map(file => fs.readFileSync(file, 'utf8')).join('\n')
+), 'FastAid Back to Home links do not route to feature-local home');
 assert(sharedLogin.includes('CareTrack + FastAid | Account Sign-in') && sharedLogin.includes('Sign in to your account'), 'shared sign-in text identifies both products and uses account wording');
 for (const file of deployedFiles) {
   const source = fs.readFileSync(file, 'utf8');
@@ -84,7 +102,7 @@ assert(!server.includes('createHash') && !server.includes('password_hash'), 'no 
 assert(server.includes("auth.getUser(token)"), 'API validates Supabase Auth access tokens');
 assert(server.includes('SUPABASE_SERVICE_ROLE_KEY'), 'service key is server-side environment-only');
 assert(!server.includes("message: 'Endpoint handled") && !server.includes('success: true, action'), 'unknown API actions are not reported as fake success');
-assert(client.includes("'/api/api'") && !client.includes("'/api/api.js'"), 'frontend uses the Vercel function route without a self-rewrite');
+assert(client.includes("'/api'") && !client.includes("'/api/api'"), 'frontend uses the public /api route');
 
 const schema = fs.readFileSync(path.join(root, 'sql/001_initial_schema.sql'), 'utf8');
 assert(!/using\s*\(\s*true\s*\)/i.test(schema), 'SQL has no permissive USING (true) policies');
@@ -97,6 +115,10 @@ assert(envExample.includes('SUPABASE_URL') && envExample.includes('SUPABASE_ANON
 assert(fs.readFileSync(path.join(root, '.gitignore'), 'utf8').includes('!.env.example'), 'real environment files are ignored while the placeholder template is allowed');
 const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
 assert(vercel.outputDirectory === 'public' && vercel.buildCommand === 'node scripts/build-static.js', 'Vercel serves the static public output and runs the login asset copy step');
+assert(vercel.rewrites.some(route => route.source === '/api' && route.destination === '/api/api'), 'the public /api route rewrites to the Vercel function');
+const fastaidHome = fs.readFileSync(path.join(publicRoot, 'fastaid/index.html'), 'utf8');
+assert((fastaidHome.match(/href="\/register\.html\?role=/g) || []).length >= 3, 'FastAid sign-up calls route to the main CareTrack registration page');
+assert(!/href="(?:\.\/)?(?:login|register)\.html/i.test(fastaidHome), 'FastAid home has no feature-local authentication links');
 
 if (failures) {
   console.error(`\n${failures} deployment check(s) failed.`);

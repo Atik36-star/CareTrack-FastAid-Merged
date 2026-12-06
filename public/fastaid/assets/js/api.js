@@ -1,5 +1,5 @@
 /* FastAid API client for the Vercel serverless function. */
-const API_BASE = window.FASTAID_API_BASE || '/api/api';
+const API_BASE = window.FASTAID_API_BASE || '/api';
 const AUTH_KEY = 'caretrack_fastaid_session_v1';
 
 function readAuth() {
